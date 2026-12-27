@@ -17,6 +17,25 @@ useConceptSeo(entry.value.title)
         <p class="serif lead">
           {{ entry.lead }}
         </p>
+        <div class="body">
+          <section
+            v-for="section in entry.sections"
+            :key="section.heading"
+          >
+            <h2>{{ section.heading }}</h2>
+            <p v-if="section.text">
+              {{ section.text }}
+            </p>
+            <ul v-if="section.items">
+              <li
+                v-for="item in section.items"
+                :key="item"
+              >
+                {{ item }}
+              </li>
+            </ul>
+          </section>
+        </div>
       </div>
       <div class="aside">
         <ul
@@ -41,34 +60,12 @@ useConceptSeo(entry.value.title)
         </dl>
       </div>
     </div>
-    <div class="row">
-      <div class="body">
-        <section
-          v-for="section in entry.sections"
-          :key="section.heading"
-        >
-          <h2>{{ section.heading }}</h2>
-          <p v-if="section.text">
-            {{ section.text }}
-          </p>
-          <ul v-if="section.items">
-            <li
-              v-for="item in section.items"
-              :key="item"
-            >
-              {{ item }}
-            </li>
-          </ul>
-        </section>
-      </div>
-      <div class="aside" />
-    </div>
   </article>
 </template>
 
 <style scoped>
 .top > * {
-  padding-block: clamp(32px, 4vw, 56px);
+  padding-block: clamp(32px, 4vw, 56px) clamp(48px, 7vw, 104px);
 }
 
 h1 {
@@ -116,7 +113,7 @@ dd {
 .body {
   display: grid;
   gap: 36px;
-  padding-block: 12px clamp(64px, 8vw, 120px);
+  margin-top: clamp(36px, 4vw, 56px);
 }
 
 h2 {
@@ -139,15 +136,5 @@ h2 {
 
 .body li + li {
   margin-top: 6px;
-}
-
-@media (max-width: 959px) {
-  .body + .aside {
-    display: none;
-  }
-
-  .body {
-    padding-top: 40px;
-  }
 }
 </style>

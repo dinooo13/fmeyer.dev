@@ -101,7 +101,8 @@ const draw = () => {
   if (!origin || !last || !to || to.left < last.right) return
 
   const startX = last.right - origin.left
-  const startY = last.bottom - origin.top - 1
+  // The underside of the highlighter stroke, which ends at 86% of the line.
+  const startY = last.top + last.height * 0.86 - origin.top
   const endX = to.left - origin.left
   const endY = to.top - origin.top + 30
   const turn = root.value!.querySelector('.aside')!.getBoundingClientRect().left - origin.left
@@ -342,12 +343,13 @@ watch(active, draw, { flush: 'post' })
   accent-color: #0d7a48;
 }
 
-.line {
+.claims > .line {
   position: absolute;
   inset: 0;
   display: none;
   width: 100%;
   height: 100%;
+  padding: 0;
   overflow: visible;
   pointer-events: none;
 }
@@ -359,7 +361,7 @@ watch(active, draw, { flush: 'post' })
 }
 
 @media (min-width: 960px) {
-  .line {
+  .claims > .line {
     display: block;
   }
 }

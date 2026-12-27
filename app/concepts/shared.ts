@@ -85,7 +85,7 @@ export const toLabEntry = (lab: LabsCollectionItem): ConceptEntry => ({
   ],
   facts: withoutEmpty([
     { label: 'Status', value: labStatusLabels[lab.status] },
-    { label: 'Started', value: formatLabDate(lab.date) },
+    { label: 'Date', value: formatLabDate(lab.date) },
     { label: 'Topics', value: lab.tags.join(', ') },
     { label: 'Note', value: lab.note }
   ]),

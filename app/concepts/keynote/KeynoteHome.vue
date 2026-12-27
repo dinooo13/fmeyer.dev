@@ -222,7 +222,7 @@ const career = computed(() => data.value?.page?.experience.items.slice().reverse
 }
 
 .opening .line {
-  font-size: clamp(4.75rem, 12.6vw, 14rem);
+  font-size: clamp(4.75rem, 11.8vw, 13.5rem);
 }
 
 .cite {
@@ -415,7 +415,7 @@ dd {
   }
 
   .opening .line {
-    font-size: clamp(4.5rem, 11.4vw, 14rem);
+    font-size: clamp(4.5rem, 10.8vw, 13.25rem);
   }
 
   .opening img {

@@ -1,11 +1,29 @@
 <script setup lang="ts">
-import { labLinks, labStatusLabels, talkDay, talkLinks, useConceptData, useConceptSeo, useProfiles } from '../shared'
+import { labLinks, labStatusLabels, labStem, talkDay, talkLinks, talkStem, useConceptData, useConceptSeo, useProfiles } from '../shared'
 import ReviewClaims from './ReviewClaims.vue'
 
 const { data } = await useConceptData()
 const { email, profiles } = useProfiles()
 
 useConceptSeo('Review concept')
+
+// The labs and talks that back up each focus area, by its title in index.yml.
+const backing: Record<string, string[]> = {
+  'Agentic engineering transformation': [talkStem('onboarding-your-agent-code-talks'), talkStem('onboarding-your-agent')],
+  'Agent-ready tooling and workflows': [labStem('habit-tracker'), labStem('good-vibes-only')],
+  'Enablement and coaching': [talkStem('spec-code-verify'), talkStem('spec-driven-development-online-course')]
+}
+
+const focus = computed(() => data.value?.page?.focus.items.map((item) => {
+  const stems = backing[item.title] ?? []
+  const talks = data.value!.talks.filter(talk => stems.includes(talk.stem))
+    .map(talk => ({ title: talk.title.split(': ')[0]!, detail: `${talk.format}, ${talk.event}`, to: `/concepts/review${getTalkPath(talk)}` }))
+  const labs = data.value!.labs.filter(lab => stems.includes(lab.stem))
+    .map(lab => ({ title: lab.title, detail: lab.tags.join(', '), to: `/concepts/review${getLabPath(lab)}` }))
+  return { ...item, sources: [...talks, ...labs] }
+}) ?? [])
+
+const events = computed(() => [...new Set(data.value?.talks.map(talk => talk.event))])
 </script>
 
 <template>
@@ -26,20 +44,41 @@ useConceptSeo('Review concept')
         </h2>
         <div class="aside" />
       </div>
-      <div class="row">
-        <dl class="focus">
-          <div
-            v-for="item in data.page.focus.items"
-            :key="item.title"
-          >
-            <dt class="serif">
-              {{ item.title }}
-            </dt>
-            <dd>{{ item.description }}</dd>
+      <ul>
+        <li
+          v-for="item in focus"
+          :key="item.title"
+          class="row item"
+        >
+          <div>
+            <h3>{{ item.title }}</h3>
+            <p>{{ item.description }}</p>
           </div>
-        </dl>
-        <div class="aside" />
-      </div>
+          <div class="aside">
+            <ul
+              v-if="item.sources.length"
+              class="sources"
+            >
+              <li
+                v-for="source in item.sources"
+                :key="source.to"
+              >
+                <NuxtLink
+                  :to="source.to"
+                  class="source"
+                >{{ source.title }}</NuxtLink>
+                <p>{{ source.detail }}</p>
+              </li>
+            </ul>
+            <template v-else-if="item.title === 'Speaking and sharing'">
+              <p class="source">
+                Where I have spoken so far
+              </p>
+              <p>{{ events.join(', ') }}</p>
+            </template>
+          </div>
+        </li>
+      </ul>
     </section>
 
     <section
@@ -206,24 +245,6 @@ useConceptSeo('Review concept')
   line-height: 1.15;
 }
 
-.focus {
-  display: grid;
-  gap: 32px 48px;
-  padding-block: 20px clamp(48px, 6vw, 80px);
-}
-
-.focus dt {
-  font-size: 1.25rem;
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.focus dd {
-  max-width: 48ch;
-  margin-top: 8px;
-  color: var(--soft);
-}
-
 .item > * {
   padding-block: 26px;
 }
@@ -253,6 +274,11 @@ useConceptSeo('Review concept')
 
 .source {
   font-weight: 700;
+}
+
+.sources {
+  display: grid;
+  gap: 12px;
 }
 
 .links {
@@ -299,15 +325,8 @@ useConceptSeo('Review concept')
   padding-block: 6px;
 }
 
-@media (min-width: 700px) {
-  .focus {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
 @media (max-width: 959px) {
-  .head > .aside,
-  .focus + .aside {
+  .head > .aside {
     display: none;
   }
 

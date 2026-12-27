@@ -59,7 +59,7 @@ const tall = {
   sections: tallSections,
   valves: [
     { at: [60, 100] as Point, label: [54, -2] as Point, anchor: 'start' as const },
-    { at: [168, 250] as Point, label: [6, -78] as Point, anchor: 'middle' as const },
+    { at: [168, 250] as Point, label: [-54, -78] as Point, anchor: 'start' as const },
     { at: [310, 350] as Point, label: [-54, -2] as Point, anchor: 'end' as const },
     { at: [185, 510] as Point, label: [0, 68] as Point, anchor: 'middle' as const }
   ],

@@ -14,7 +14,8 @@ export default defineNuxtModule({
   setup(_options, nuxt) {
     const root = resolve(nuxt.options.srcDir, 'concepts')
 
-    // Barlow has no variable version, so every weight in use must be listed.
+    // @nuxt/fonts bundles 400 to 700 as a rule. Darker Grotesque is set in 900,
+    // and Barlow is listed so its weights stay explicit.
     const options = nuxt.options as typeof nuxt.options & {
       fonts?: { families?: { name: string, weights: number[] }[] }
     }
@@ -22,9 +23,14 @@ export default defineNuxtModule({
       ...options.fonts,
       families: [
         ...(options.fonts?.families ?? []),
-        { name: 'Barlow', weights: [400, 500, 600, 700] }
+        { name: 'Barlow', weights: [400, 500, 600, 700] },
+        { name: 'Darker Grotesque', weights: [900] }
       ]
     }
+
+    // Font URLs in inlined styles ignore the app base URL, so on a preview under
+    // /pr-<n>/ they 404. Load the concepts' styles from linked files instead.
+    nuxt.options.features.inlineStyles = id => Boolean(id?.includes('.vue')) && !id!.includes('/concepts/')
 
     // Each concept brings its own header and footer.
     nuxt.hook('app:resolve', (app) => {
