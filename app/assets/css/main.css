@@ -3,6 +3,8 @@
 @import "./signal.css";
 
 @source "../../../content/**/*";
+/* The redesign concepts style themselves; keep them out of the live site's CSS. */
+@source not "../../concepts";
 
 @theme static {
   --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
