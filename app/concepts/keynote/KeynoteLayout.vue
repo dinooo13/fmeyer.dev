@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import ConceptSwitcher from '../ConceptSwitcher.vue'
 import ThemeToggle from '../ThemeToggle.vue'
+import { useProfiles } from '../shared'
+
+const { email, profiles } = useProfiles()
 
 const links = [
   { label: 'Talks', to: '/concepts/keynote/#talks' },
@@ -23,13 +26,43 @@ const links = [
             v-for="link in links"
             :key="link.to"
           >
-            <NuxtLink :to="link.to">{{ link.label }}</NuxtLink>
+            <!-- The router ignores hashes and would mark every section as current. -->
+            <NuxtLink
+              :to="link.to"
+              :aria-current="undefined"
+            >{{ link.label }}</NuxtLink>
           </li>
         </ul>
       </nav>
       <ThemeToggle class="theme" />
     </header>
     <slot />
+    <footer
+      id="contact"
+      role="contentinfo"
+      class="lead contact"
+    >
+      <h2 class="line">
+        Let's talk.
+      </h2>
+      <div>
+        <p>Tell me about your event, your team, or the session you have in mind.</p>
+        <a
+          class="mail"
+          :href="`mailto:${email}`"
+        >{{ email }}</a>
+        <nav aria-label="Profiles">
+          <ul>
+            <li
+              v-for="profile in profiles"
+              :key="profile.href"
+            >
+              <a :href="profile.href">{{ profile.label }}</a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </footer>
     <ConceptSwitcher />
   </div>
 </template>
@@ -122,9 +155,9 @@ const links = [
   text-decoration-thickness: 4px;
 }
 
-/* The slide stays up while its notes are read out over it. */
-@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
-  .keynote .slide {
+/* The slide stays up while its notes are read out over it, if all of it fits. */
+@media (min-width: 900px) and (min-height: 760px) and (prefers-reduced-motion: no-preference) {
+  .keynote section > .slide {
     position: sticky;
     top: 0;
   }
@@ -149,12 +182,12 @@ header {
   text-decoration: none;
 }
 
-nav ul {
+header nav ul {
   display: flex;
   gap: clamp(16px, 2.4vw, 32px);
 }
 
-nav a {
+header nav a {
   display: block;
   padding-block: 10px;
   font-weight: 600;
@@ -165,13 +198,49 @@ nav a {
   margin-right: -12px;
 }
 
+.contact {
+  position: relative;
+  display: grid;
+  gap: 32px 64px;
+  align-items: end;
+  padding: clamp(48px, 6vw, 96px) var(--gutter) calc(clamp(48px, 6vw, 96px) + 64px);
+}
+
+.contact .line {
+  font-size: clamp(5.5rem, 18vw, 19rem);
+}
+
+.mail {
+  display: inline-block;
+  margin-top: 16px;
+  font-size: clamp(1.5rem, 2.8vw, 2.5rem);
+  font-weight: 700;
+}
+
+.contact ul {
+  display: flex;
+  gap: 24px;
+  margin-top: 12px;
+}
+
+.contact li a {
+  display: block;
+  padding-block: 10px;
+}
+
+@media (min-width: 900px) {
+  .contact {
+    grid-template-columns: auto 1fr;
+  }
+}
+
 @media (max-width: 560px) {
-  nav {
+  header nav {
     order: 3;
     width: 100%;
   }
 
-  nav ul {
+  header nav ul {
     justify-content: space-between;
   }
 }

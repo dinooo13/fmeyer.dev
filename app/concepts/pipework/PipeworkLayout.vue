@@ -26,7 +26,11 @@ const links = [
             v-for="link in links"
             :key="link.to"
           >
-            <NuxtLink :to="link.to">{{ link.label }}</NuxtLink>
+            <!-- The router ignores hashes and would mark every section as current. -->
+            <NuxtLink
+              :to="link.to"
+              :aria-current="undefined"
+            >{{ link.label }}</NuxtLink>
           </li>
         </ul>
       </nav>
@@ -56,14 +60,16 @@ const links = [
           class="mail"
           :href="`mailto:${email}`"
         >{{ email }}</a>
-        <ul>
-          <li
-            v-for="profile in profiles"
-            :key="profile.href"
-          >
-            <a :href="profile.href">{{ profile.label }}</a>
-          </li>
-        </ul>
+        <nav aria-label="Profiles">
+          <ul>
+            <li
+              v-for="profile in profiles"
+              :key="profile.href"
+            >
+              <a :href="profile.href">{{ profile.label }}</a>
+            </li>
+          </ul>
+        </nav>
       </div>
     </footer>
     <ConceptSwitcher />
@@ -163,12 +169,12 @@ header {
   text-decoration: none;
 }
 
-nav ul {
+header nav ul {
   display: flex;
   gap: clamp(16px, 2.4vw, 32px);
 }
 
-nav a {
+header nav a {
   display: block;
   padding-block: 10px;
   font-weight: 500;
@@ -239,12 +245,12 @@ footer li a {
 }
 
 @media (max-width: 560px) {
-  nav {
+  header nav {
     order: 3;
     width: 100%;
   }
 
-  nav ul {
+  header nav ul {
     justify-content: space-between;
   }
 }

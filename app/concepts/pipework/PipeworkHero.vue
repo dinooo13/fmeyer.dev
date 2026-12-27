@@ -5,8 +5,8 @@ import PipeworkDiagram from './PipeworkDiagram.vue'
 
 const props = defineProps<{ page: IndexCollectionItem }>()
 
-// The four building blocks from "Onboarding Your Agent", and what goes wrong
-// when one of them is missing.
+// The four building blocks come from "Onboarding Your Agent". What fails without
+// each one is written for this concept, not taken from the talk.
 const blocks = [
   { name: 'Specification', missing: 'The agent has a ticket but no spec to follow, so it guesses.' },
   { name: 'Implementation', missing: 'The spec is ready, and no agent is set up to build it.' },
@@ -123,10 +123,7 @@ const rest = computed(() => props.page.hero.intro.slice(lead.value.length).trim(
       </div>
     </div>
     <div class="outcome">
-      <div
-        role="status"
-        :class="{ stuck: shutAt >= 0 }"
-      >
+      <div role="status">
         <p class="title">
           {{ outcome.title }}
         </p>
@@ -217,6 +214,10 @@ h1 {
     width: 62%;
     padding-top: clamp(20px, 3vw, 48px);
     pointer-events: none;
+  }
+
+  .text > * {
+    pointer-events: auto;
   }
 
   .wide {

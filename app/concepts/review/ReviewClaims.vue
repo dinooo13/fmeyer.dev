@@ -84,7 +84,7 @@ const checked = ref<string[]>([])
 const status = computed(() => {
   const total = claims.value.length
   if (!checked.value.length) return `${total} claims, each with its evidence`
-  if (checked.value.length === total) return 'All claims checked. Your verdict?'
+  if (checked.value.length === total) return `All ${total} claims checked. Your verdict?`
   return `${checked.value.length} of ${total} claims checked`
 })
 

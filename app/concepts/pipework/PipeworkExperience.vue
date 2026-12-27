@@ -35,10 +35,12 @@ const first = computed(() => runs.value[0]!.start)
 const last = computed(() => Math.max(...runs.value.map(run => run.end)) + 1)
 const place = (month: number) => `${((month - first.value) / (last.value - first.value)) * 100}%`
 
+// A year that has only just begun has no room for its label yet.
 const years = computed(() => {
   const from = Math.ceil(first.value / 12)
   const to = Math.floor((last.value - 1) / 12)
   return Array.from({ length: to - from + 1 }, (_, index) => from + index)
+    .filter(year => last.value - year * 12 >= (last.value - first.value) * 0.1)
 })
 const lanes = computed(() => Math.max(...runs.value.map(run => run.lane)) + 1)
 </script>

@@ -45,17 +45,19 @@ const colours = ['blue', 'green', 'yellow']
         </section>
       </div>
       <aside aria-label="Details">
-        <ul
+        <nav
           v-if="entry.links.length"
-          class="links"
+          aria-label="Links"
         >
-          <li
-            v-for="link in entry.links"
-            :key="link.href"
-          >
-            <a :href="link.href">{{ link.label }}</a>
-          </li>
-        </ul>
+          <ul class="links">
+            <li
+              v-for="link in entry.links"
+              :key="link.href"
+            >
+              <a :href="link.href">{{ link.label }}</a>
+            </li>
+          </ul>
+        </nav>
         <dl>
           <div
             v-for="fact in entry.facts"

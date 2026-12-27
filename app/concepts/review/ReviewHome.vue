@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { labLinks, labStatusLabels, labStem, talkDay, talkLinks, talkStem, useConceptData, useConceptSeo, useProfiles } from '../shared'
+import { labLinks, labStatusLabels, labStem, talkDay, talkLinks, talkStem, useConceptData, useConceptSeo } from '../shared'
 import ReviewClaims from './ReviewClaims.vue'
 
 const { data } = await useConceptData()
-const { email, profiles } = useProfiles()
 
 useConceptSeo('Review concept')
 
@@ -17,9 +16,9 @@ const backing: Record<string, string[]> = {
 const focus = computed(() => data.value?.page?.focus.items.map((item) => {
   const stems = backing[item.title] ?? []
   const talks = data.value!.talks.filter(talk => stems.includes(talk.stem))
-    .map(talk => ({ title: talk.title.split(': ')[0]!, detail: `${talk.format}, ${talk.event}`, to: `/concepts/review${getTalkPath(talk)}` }))
+    .map(talk => ({ title: talk.title.split(': ')[0]!, event: talk.event, detail: `${talk.format}, ${talk.event}`, to: `/concepts/review${getTalkPath(talk)}` }))
   const labs = data.value!.labs.filter(lab => stems.includes(lab.stem))
-    .map(lab => ({ title: lab.title, detail: lab.tags.join(', '), to: `/concepts/review${getLabPath(lab)}` }))
+    .map(lab => ({ title: lab.title, event: undefined, detail: lab.tags.join(', '), to: `/concepts/review${getLabPath(lab)}` }))
   return { ...item, sources: [...talks, ...labs] }
 }) ?? [])
 
@@ -66,7 +65,10 @@ const events = computed(() => [...new Set(data.value?.talks.map(talk => talk.eve
                 <NuxtLink
                   :to="source.to"
                   class="source"
-                >{{ source.title }}</NuxtLink>
+                >{{ source.title }}<span
+                  v-if="source.event"
+                  class="sr-only"
+                >, {{ source.event }}</span></NuxtLink>
                 <p>{{ source.detail }}</p>
               </li>
             </ul>
@@ -201,32 +203,6 @@ const events = computed(() => [...new Set(data.value?.talks.map(talk => talk.eve
         </li>
       </ol>
     </section>
-
-    <footer
-      id="contact"
-      class="row contact"
-    >
-      <div>
-        <h2>Found a claim you want to question?</h2>
-        <p>Write to me about a talk, a workshop, or an internal session.</p>
-        <a
-          class="serif mail"
-          :href="`mailto:${email}`"
-        >{{ email }}</a>
-      </div>
-      <div class="aside">
-        <nav aria-label="Profiles">
-          <ul>
-            <li
-              v-for="profile in profiles"
-              :key="profile.href"
-            >
-              <a :href="profile.href">{{ profile.label }}</a>
-            </li>
-          </ul>
-        </nav>
-      </div>
-    </footer>
   </div>
 </template>
 
@@ -288,40 +264,6 @@ const events = computed(() => [...new Set(data.value?.talks.map(talk => talk.eve
 }
 
 .links a {
-  padding-block: 6px;
-}
-
-.contact {
-  border-top: 1px solid var(--rule);
-}
-
-.contact > * {
-  padding-block: clamp(56px, 7vw, 104px);
-}
-
-.contact h2 {
-  max-width: 16em;
-  font-size: clamp(1.75rem, 3vw, 2.5rem);
-  font-weight: 700;
-  line-height: 1.15;
-}
-
-.contact p {
-  margin-top: 12px;
-  color: var(--soft);
-}
-
-.mail {
-  display: inline-block;
-  margin-top: 28px;
-  padding: 0.1em 0.25em;
-  background: var(--mark);
-  font-size: clamp(1.5rem, 3.4vw, 2.75rem);
-  font-weight: 600;
-}
-
-.contact nav a {
-  display: inline-block;
   padding-block: 6px;
 }
 

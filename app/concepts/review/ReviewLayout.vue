@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import ConceptSwitcher from '../ConceptSwitcher.vue'
 import ThemeToggle from '../ThemeToggle.vue'
+import { useProfiles } from '../shared'
+
+const { email, profiles } = useProfiles()
 
 const links = [
   { label: 'Talks', to: '/concepts/review/#talks' },
@@ -23,13 +26,43 @@ const links = [
             v-for="link in links"
             :key="link.to"
           >
-            <NuxtLink :to="link.to">{{ link.label }}</NuxtLink>
+            <!-- The router ignores hashes and would mark every section as current. -->
+            <NuxtLink
+              :to="link.to"
+              :aria-current="undefined"
+            >{{ link.label }}</NuxtLink>
           </li>
         </ul>
       </nav>
       <ThemeToggle class="theme" />
     </header>
     <slot />
+    <footer
+      id="contact"
+      role="contentinfo"
+      class="row contact"
+    >
+      <div>
+        <h2>Found a claim you want to question?</h2>
+        <p>Write to me about a talk, a workshop, or an internal session.</p>
+        <a
+          class="serif mail"
+          :href="`mailto:${email}`"
+        >{{ email }}</a>
+      </div>
+      <div class="aside">
+        <nav aria-label="Profiles">
+          <ul>
+            <li
+              v-for="profile in profiles"
+              :key="profile.href"
+            >
+              <a :href="profile.href">{{ profile.label }}</a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </footer>
     <ConceptSwitcher />
   </div>
 </template>
@@ -142,12 +175,12 @@ header {
   text-decoration: none;
 }
 
-nav ul {
+header nav ul {
   display: flex;
   gap: clamp(16px, 2.4vw, 32px);
 }
 
-nav a {
+header nav a {
   display: block;
   padding-block: 10px;
   text-decoration: none;
@@ -157,13 +190,47 @@ nav a {
   margin-right: -12px;
 }
 
+.contact {
+  border-top: 1px solid var(--rule);
+}
+
+.contact > * {
+  padding-block: clamp(56px, 7vw, 104px);
+}
+
+.contact h2 {
+  max-width: 16em;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.contact p {
+  margin-top: 12px;
+  color: var(--soft);
+}
+
+.mail {
+  display: inline-block;
+  margin-top: 28px;
+  padding: 0.1em 0.25em;
+  background: var(--mark);
+  font-size: clamp(1.5rem, 3.4vw, 2.75rem);
+  font-weight: 600;
+}
+
+.contact nav a {
+  display: inline-block;
+  padding-block: 6px;
+}
+
 @media (max-width: 560px) {
-  nav {
+  header nav {
     order: 3;
     width: 100%;
   }
 
-  nav ul {
+  header nav ul {
     justify-content: space-between;
   }
 }

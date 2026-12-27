@@ -38,17 +38,19 @@ useConceptSeo(entry.value.title)
         </div>
       </div>
       <div class="aside">
-        <ul
+        <nav
           v-if="entry.links.length"
           aria-label="Links"
         >
-          <li
-            v-for="link in entry.links"
-            :key="link.href"
-          >
-            <a :href="link.href">{{ link.label }}</a>
-          </li>
-        </ul>
+          <ul>
+            <li
+              v-for="link in entry.links"
+              :key="link.href"
+            >
+              <a :href="link.href">{{ link.label }}</a>
+            </li>
+          </ul>
+        </nav>
         <dl>
           <div
             v-for="fact in entry.facts"

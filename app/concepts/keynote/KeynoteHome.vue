@@ -2,13 +2,15 @@
 import { labLinks, talkDay, talkLinks, talkStem, useConceptData, useConceptSeo, useProfiles } from '../shared'
 
 const { data } = await useConceptData()
-const { email, profiles } = useProfiles()
+const { email } = useProfiles()
 
 useConceptSeo('Keynote concept')
 
-// The lines on the slides are quoted from this talk's abstracts.
+// The opening line is quoted from this talk's abstract.
 const codeTalks = computed(() => data.value?.talks.find(talk => talk.stem === talkStem('onboarding-your-agent-code-talks')))
+// In English, like the page.
 const recorded = computed(() => data.value?.talks
+  .filter(talk => talk.language === 'English')
   .flatMap(talk => talk.resources ?? [])
   .find(resource => resource.kind === 'recording'))
 
@@ -24,13 +26,13 @@ const career = computed(() => data.value?.page?.experience.items.slice().reverse
     >
       <div class="words">
         <blockquote class="line">
-          Code was never the main bottleneck.
+          The friction lives in the process.
         </blockquote>
         <p
           v-if="codeTalks"
           class="cite"
         >
-          From <NuxtLink :to="`/concepts/keynote${getTalkPath(codeTalks)}`">my {{ codeTalks.format?.toLowerCase() }} at {{ codeTalks.event }}</NuxtLink>
+          From the abstract of <NuxtLink :to="`/concepts/keynote${getTalkPath(codeTalks)}`">my {{ codeTalks.format?.toLowerCase() }} at {{ codeTalks.event }}</NuxtLink>
         </p>
       </div>
       <NuxtImg
@@ -38,7 +40,7 @@ const career = computed(() => data.value?.page?.experience.items.slice().reverse
         alt="Portrait of Fabian Meyer"
         width="1200"
         height="1105"
-        sizes="100vw md:50vw"
+        sizes="sm:100vw md:100vw lg:50vw xl:50vw 2xl:50vw"
         densities="x1 x2"
         fit="cover"
         loading="eager"
@@ -96,7 +98,7 @@ const career = computed(() => data.value?.page?.experience.items.slice().reverse
     >
       <div class="slide rose">
         <h2 class="line">
-          Engineers review outcomes.
+          Engineers review outcomes, not execute steps.
         </h2>
         <p>{{ data.talks.length }} talks and workshops on how teams get there</p>
       </div>
@@ -106,7 +108,7 @@ const career = computed(() => data.value?.page?.experience.items.slice().reverse
           :key="talk.stem"
         >
           <h3 class="line">
-            <NuxtLink :to="`/concepts/keynote${getTalkPath(talk)}`">{{ talk.title.split(': ')[0] }}</NuxtLink>
+            <NuxtLink :to="`/concepts/keynote${getTalkPath(talk)}`">{{ talk.title.split(': ')[0] }}<span class="sr-only">, {{ talk.event }}</span></NuxtLink>
           </h3>
           <div>
             <p><strong>{{ talk.event }}</strong>, {{ talkDay(talk) }}</p>
@@ -185,30 +187,6 @@ const career = computed(() => data.value?.page?.experience.items.slice().reverse
         </li>
       </ol>
     </section>
-
-    <footer
-      id="contact"
-      class="lead contact"
-    >
-      <h2 class="line">
-        Let's talk.
-      </h2>
-      <div>
-        <p>Tell me about your event, your team, or the session you have in mind.</p>
-        <a
-          class="mail"
-          :href="`mailto:${email}`"
-        >{{ email }}</a>
-        <ul>
-          <li
-            v-for="profile in profiles"
-            :key="profile.href"
-          >
-            <a :href="profile.href">{{ profile.label }}</a>
-          </li>
-        </ul>
-      </div>
-    </footer>
   </div>
 </template>
 
@@ -272,6 +250,12 @@ h1 {
 
 .button:hover {
   background: var(--soft);
+}
+
+/* The longest line; at this size it stays on three rows and on one screen. */
+.keynote .slide.rose .line {
+  max-width: 8.5em;
+  font-size: clamp(4.25rem, 11.6vw, 12.5rem);
 }
 
 .slide > p {
@@ -371,36 +355,6 @@ dd {
   color: var(--soft);
 }
 
-.contact {
-  position: relative;
-  display: grid;
-  gap: 32px 64px;
-  align-items: end;
-  padding: clamp(48px, 6vw, 96px) var(--gutter) calc(clamp(48px, 6vw, 96px) + 64px);
-}
-
-.contact .line {
-  font-size: clamp(5.5rem, 18vw, 19rem);
-}
-
-.mail {
-  display: inline-block;
-  margin-top: 16px;
-  font-size: clamp(1.5rem, 2.8vw, 2.5rem);
-  font-weight: 700;
-}
-
-.contact ul {
-  display: flex;
-  gap: 24px;
-  margin-top: 12px;
-}
-
-.contact li a {
-  display: block;
-  padding-block: 10px;
-}
-
 @media (min-width: 760px) {
   .opening {
     grid-template-columns: 1.12fr 1fr;
@@ -439,10 +393,6 @@ dd {
 @media (min-width: 900px) {
   .labs {
     grid-template-columns: repeat(3, 1fr);
-  }
-
-  .contact {
-    grid-template-columns: auto 1fr;
   }
 }
 </style>

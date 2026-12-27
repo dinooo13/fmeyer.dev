@@ -53,14 +53,19 @@ const [headline = '', ...subtitle] = entry.value.title.split(': ')
         </section>
       </div>
       <aside aria-label="Details">
-        <ul v-if="entry.links.length">
-          <li
-            v-for="link in entry.links"
-            :key="link.href"
-          >
-            <a :href="link.href">{{ link.label }}</a>
-          </li>
-        </ul>
+        <nav
+          v-if="entry.links.length"
+          aria-label="Links"
+        >
+          <ul>
+            <li
+              v-for="link in entry.links"
+              :key="link.href"
+            >
+              <a :href="link.href">{{ link.label }}</a>
+            </li>
+          </ul>
+        </nav>
         <dl>
           <div
             v-for="fact in entry.facts"

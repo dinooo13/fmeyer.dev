@@ -6,7 +6,7 @@ export const concepts: { slug: ConceptSlug, name: string, idea: string, leads: s
   {
     slug: 'review',
     name: 'Review',
-    idea: 'The site is a document under review. Every claim in the introduction is highlighted, and the margin holds the evidence for it. Visitors tick claims off as they check them.',
+    idea: 'The site is a document under review. Four claims in the introduction are highlighted, and the margin holds the evidence for each. Visitors tick claims off as they check them.',
     leads: 'Your argument that engineers should review outcomes.',
     suits: 'Engineering leaders deciding whether your approach holds up.'
   },
@@ -20,7 +20,7 @@ export const concepts: { slug: ConceptSlug, name: string, idea: string, leads: s
   {
     slug: 'keynote',
     name: 'Keynote',
-    idea: 'The site is your talk. Lines from the stage fill the slides, with the details below as speaker notes and your portrait up front.',
+    idea: 'The site is your talk. Lines from your talk abstracts fill the slides, with the details below as speaker notes and your portrait up front.',
     leads: 'You, as the person who brings others along.',
     suits: 'Event organisers and companies booking a talk or workshop.'
   }
@@ -74,6 +74,10 @@ export const labStatusLabels: Record<LabStatus, string> = {
   paused: 'Paused'
 }
 
+// In UTC, like the live lab page, so the server and every browser agree.
+const formatDay = (value: string | Date) =>
+  new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(value))
+
 export const toLabEntry = (lab: LabsCollectionItem): ConceptEntry => ({
   kind: 'labs',
   title: lab.title,
@@ -85,7 +89,7 @@ export const toLabEntry = (lab: LabsCollectionItem): ConceptEntry => ({
   ],
   facts: withoutEmpty([
     { label: 'Status', value: labStatusLabels[lab.status] },
-    { label: 'Date', value: formatLabDate(lab.date) },
+    { label: 'Date', value: formatDay(lab.date) },
     { label: 'Topics', value: lab.tags.join(', ') },
     { label: 'Note', value: lab.note }
   ]),
