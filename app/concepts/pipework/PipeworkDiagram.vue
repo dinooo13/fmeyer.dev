@@ -3,13 +3,15 @@ import type { Point } from './geometry'
 import { isVerticalAt, pipePath, routeAfter, shareOfRoute } from './geometry'
 
 type Valve = { at: Point, label: Point, anchor: 'start' | 'middle' | 'end' }
+type End = { at: Point, anchor: 'start' | 'end' }
 type Plan = {
   width: number
   height: number
   route: Point[]
   sections: Point[][]
   valves: Valve[]
-  ticket: Point
+  ticket: End
+  review: End
 }
 
 const props = defineProps<{
@@ -156,9 +158,15 @@ const share = (value: number, total: number) => `${(value / total) * 100}%`
       </g>
 
       <text
-        :x="plan.ticket[0]"
-        :y="plan.ticket[1]"
+        :x="plan.ticket.at[0]"
+        :y="plan.ticket.at[1]"
+        :text-anchor="plan.ticket.anchor"
       >Ticket in</text>
+      <text
+        :x="plan.review.at[0]"
+        :y="plan.review.at[1]"
+        :text-anchor="plan.review.anchor"
+      >To review</text>
     </svg>
 
     <button

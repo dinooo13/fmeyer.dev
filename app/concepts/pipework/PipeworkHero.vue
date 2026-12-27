@@ -1,18 +1,11 @@
 <script setup lang="ts">
 import type { IndexCollectionItem } from '@nuxt/content'
 import type { Point } from './geometry'
+import { allOpen, blocks, hero } from './copy'
 import PipeworkDiagram from './PipeworkDiagram.vue'
 
-const props = defineProps<{ page: IndexCollectionItem }>()
+defineProps<{ page: IndexCollectionItem }>()
 
-// The four building blocks come from "Onboarding Your Agent". What fails without
-// each one is written for this concept, not taken from the talk.
-const blocks = [
-  { name: 'Specification', missing: 'The agent has a ticket but no spec to follow, so it guesses.' },
-  { name: 'Implementation', missing: 'The spec is ready, and no agent is set up to build it.' },
-  { name: 'Tools', missing: 'The agent can write code, but it can\'t run a pipeline or open a merge request.' },
-  { name: 'Verification', missing: 'The code exists, but nobody can tell whether it works.' }
-]
 const names = blocks.map(block => block.name)
 
 const route = (sections: Point[][]) => {
@@ -43,18 +36,19 @@ const wide = {
     { at: [830, 310] as Point, label: [56, -4] as Point, anchor: 'start' as const },
     { at: [1110, 380] as Point, label: [-56, -4] as Point, anchor: 'end' as const }
   ],
-  ticket: [54, 386] as Point
+  ticket: { at: [54, 386] as Point, anchor: 'start' as const },
+  review: { at: [1074, 594] as Point, anchor: 'end' as const }
 }
 
 const tallSections: Point[][] = [
   [[60, 22], [60, 170]],
   [[60, 170], [60, 250], [250, 250]],
   [[250, 250], [310, 250], [310, 440]],
-  [[310, 440], [310, 510], [60, 510], [60, 640]]
+  [[310, 440], [310, 510], [60, 510], [60, 680]]
 ]
 const tall = {
   width: 370,
-  height: 640,
+  height: 680,
   route: route(tallSections),
   sections: tallSections,
   valves: [
@@ -63,7 +57,8 @@ const tall = {
     { at: [310, 350] as Point, label: [-54, -2] as Point, anchor: 'end' as const },
     { at: [185, 510] as Point, label: [0, 68] as Point, anchor: 'middle' as const }
   ],
-  ticket: [96, 30] as Point
+  ticket: { at: [96, 30] as Point, anchor: 'start' as const },
+  review: { at: [96, 668] as Point, anchor: 'start' as const }
 }
 
 const shut = ref(blocks.map(() => false))
@@ -76,11 +71,8 @@ const toggle = (index: number) => {
 }
 
 const outcome = computed(() => shutAt.value < 0
-  ? { title: 'The result arrives, ready for an engineer to review.', text: 'All four building blocks are open. Shut a valve to see what fails without it.' }
+  ? allOpen
   : { title: `Stuck at the ${blocks[shutAt.value]!.name} valve.`, text: blocks[shutAt.value]!.missing })
-
-const lead = computed(() => props.page.hero.intro.match(/^.+?[.!?](?=\s|$)/)?.[0] ?? props.page.hero.intro)
-const rest = computed(() => props.page.hero.intro.slice(lead.value.length).trim())
 </script>
 
 <template>
@@ -95,7 +87,7 @@ const rest = computed(() => props.page.hero.intro.slice(lead.value.length).trim(
           {{ page.hero.role }}, {{ page.hero.location }}
         </p>
         <p class="lead">
-          {{ lead }}
+          {{ hero.title }}
         </p>
       </div>
       <div
@@ -130,7 +122,7 @@ const rest = computed(() => props.page.hero.intro.slice(lead.value.length).trim(
         <p>{{ outcome.text }}</p>
       </div>
       <p class="rest">
-        {{ rest }}
+        {{ hero.text }}
       </p>
     </div>
   </section>

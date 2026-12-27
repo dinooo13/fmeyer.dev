@@ -1,13 +1,18 @@
 <script setup lang="ts">
-import { labLinks, talkDay, talkLinks, talkStem, useConceptData, useConceptSeo, useProfiles } from '../shared'
+import { labLinks, slideLink, slugOf, talkDay, talkLinks, talkStem, useConceptData, useConceptSeo, useProfiles } from '../shared'
+import { intro, labs as labCopy, opening, openingNotes, roles, slides, talks as talkCopy } from './copy'
 
 const { data } = await useConceptData()
 const { email } = useProfiles()
 
 useConceptSeo('Keynote concept')
 
-// The opening line is quoted from this talk's abstract.
-const codeTalks = computed(() => data.value?.talks.find(talk => talk.stem === talkStem('onboarding-your-agent-code-talks')))
+// Where a line was shown: "Slide 4, Agentic Conf Hamburg 2026".
+const cite = (source: { talk: string, slide: number }) => {
+  const talk = data.value?.talks.find(item => item.stem === talkStem(source.talk))
+  const href = talk && slideLink(talk, source.slide)?.href
+  return href ? { label: `Slide ${source.slide}, ${talk.event}`, href } : null
+}
 // In English, like the page.
 const recorded = computed(() => data.value?.talks
   .filter(talk => talk.language === 'English')
@@ -26,13 +31,13 @@ const career = computed(() => data.value?.page?.experience.items.slice().reverse
     >
       <div class="words">
         <blockquote class="line">
-          The friction lives in the process.
+          {{ opening.line }}
         </blockquote>
         <p
-          v-if="codeTalks"
+          v-if="cite(opening)"
           class="cite"
         >
-          From the abstract of <NuxtLink :to="`/concepts/keynote${getTalkPath(codeTalks)}`">my {{ codeTalks.format?.toLowerCase() }} at {{ codeTalks.event }}</NuxtLink>
+          <a :href="cite(opening)!.href">{{ cite(opening)!.label }}</a>
         </p>
       </div>
       <NuxtImg
@@ -55,7 +60,7 @@ const career = computed(() => data.value?.page?.experience.items.slice().reverse
       </div>
       <div>
         <p class="intro">
-          {{ data.page.hero.intro }}
+          {{ intro }}
         </p>
         <p class="actions">
           <a
@@ -67,42 +72,50 @@ const career = computed(() => data.value?.page?.experience.items.slice().reverse
             :href="recorded.url"
           >Watch a recorded talk</a>
         </p>
+        <p class="more">
+          {{ openingNotes }}
+        </p>
       </div>
     </div>
 
-    <section aria-labelledby="keynote-focus">
-      <div class="slide plum">
-        <h2
-          id="keynote-focus"
-          class="line"
-        >
-          We onboarded our agent like a new engineer.
+    <section
+      v-for="slide in slides"
+      :key="slide.line"
+      :aria-label="slide.line"
+    >
+      <div
+        class="slide"
+        :class="slide.colour"
+      >
+        <h2 class="line">
+          {{ slide.line }}
         </h2>
+        <p v-if="cite(slide)">
+          <a :href="cite(slide)!.href">{{ cite(slide)!.label }}</a>
+        </p>
       </div>
-      <div class="notes">
-        <dl class="focus">
-          <div
-            v-for="item in data.page.focus.items"
-            :key="item.title"
-          >
-            <dt>{{ item.title }}</dt>
-            <dd>{{ item.description }}</dd>
-          </div>
-        </dl>
+      <div class="notes spoken">
+        <p
+          v-for="note in slide.notes"
+          :key="note"
+        >
+          {{ note }}
+        </p>
       </div>
     </section>
 
     <section
       id="talks"
-      aria-label="Talks and workshops"
+      class="notes"
+      aria-labelledby="keynote-talks"
     >
-      <div class="slide rose">
-        <h2 class="line">
-          Engineers review outcomes, not execute steps.
-        </h2>
-        <p>{{ data.talks.length }} talks and workshops on how teams get there</p>
-      </div>
-      <ul class="notes talks">
+      <h2
+        id="keynote-talks"
+        class="line title"
+      >
+        {{ talkCopy.title }}
+      </h2>
+      <ul class="talks">
         <li
           v-for="talk in data.talks"
           :key="talk.stem"
@@ -112,9 +125,7 @@ const career = computed(() => data.value?.page?.experience.items.slice().reverse
           </h3>
           <div>
             <p><strong>{{ talk.event }}</strong>, {{ talkDay(talk) }}</p>
-            <p v-if="talk.title.includes(': ')">
-              {{ talk.title.slice(talk.title.indexOf(': ') + 2) }}
-            </p>
+            <p>{{ talkCopy.items[slugOf(talk)] ?? talk.summary }}</p>
             <p
               v-if="talk.resources?.length"
               class="links"
@@ -132,15 +143,16 @@ const career = computed(() => data.value?.page?.experience.items.slice().reverse
 
     <section
       id="labs"
-      aria-label="Labs"
+      class="notes"
+      aria-labelledby="keynote-labs"
     >
-      <div class="slide plum">
-        <h2 class="line">
-          Staying hands-on.
-        </h2>
-        <p>{{ data.labs.length }} projects I build outside day-to-day delivery</p>
-      </div>
-      <ul class="notes labs">
+      <h2
+        id="keynote-labs"
+        class="line title"
+      >
+        {{ labCopy.title }}
+      </h2>
+      <ul class="labs">
         <li
           v-for="lab in data.labs"
           :key="lab.stem"
@@ -148,7 +160,7 @@ const career = computed(() => data.value?.page?.experience.items.slice().reverse
           <h3 class="line">
             <NuxtLink :to="`/concepts/keynote${getLabPath(lab)}`">{{ lab.title }}</NuxtLink>
           </h3>
-          <p>{{ lab.description }}</p>
+          <p>{{ labCopy.items[slugOf(lab)] ?? lab.description }}</p>
           <p class="links">
             <a
               v-for="link in labLinks(lab)"
@@ -167,7 +179,7 @@ const career = computed(() => data.value?.page?.experience.items.slice().reverse
     >
       <h2
         id="keynote-career"
-        class="career-title"
+        class="line title"
       >
         From apprentice to staff engineer
       </h2>
@@ -181,7 +193,7 @@ const career = computed(() => data.value?.page?.experience.items.slice().reverse
           :style="{ '--step': index }"
         >
           <h3 class="line">
-            {{ role.title }}
+            {{ roles[role.title] ?? role.title }}
           </h3>
           <p>{{ role.organization }}, {{ role.period.replace(' - ', ' to ') }}</p>
         </li>
@@ -200,7 +212,7 @@ const career = computed(() => data.value?.page?.experience.items.slice().reverse
 }
 
 .opening .line {
-  font-size: clamp(4.75rem, 11.8vw, 13.5rem);
+  font-size: clamp(4rem, 18vw, 7.5rem);
 }
 
 .cite {
@@ -252,31 +264,31 @@ h1 {
   background: var(--soft);
 }
 
-/* The longest line; at this size it stays on three rows and on one screen. */
-.keynote .slide.rose .line {
-  max-width: 8.5em;
-  font-size: clamp(4.25rem, 11.6vw, 12.5rem);
+.more {
+  max-width: 46em;
+  margin-top: 40px;
 }
 
-.slide > p {
-  font-size: clamp(1.25rem, 1.9vw, 1.625rem);
-}
-
-.focus {
+.spoken {
   display: grid;
-  gap: 40px 72px;
+  gap: 24px 64px;
+  max-width: 100%;
+  font-size: clamp(1.25rem, 1.9vw, 1.625rem);
+  line-height: 1.45;
 }
 
-dt {
-  font-size: 1.5rem;
+.spoken p:first-child {
   font-weight: 700;
   line-height: 1.25;
 }
 
-dd {
-  max-width: 52ch;
-  margin-top: 8px;
-  color: var(--soft);
+.spoken p {
+  max-width: 34em;
+}
+
+.keynote .title {
+  margin-bottom: 40px;
+  font-size: clamp(3.25rem, 8.6vw, 9rem);
 }
 
 .talks li {
@@ -332,11 +344,6 @@ dd {
   max-width: 56ch;
 }
 
-.career-title {
-  font-size: 1.75rem;
-  font-weight: 700;
-}
-
 .career {
   margin-top: 32px;
 }
@@ -369,7 +376,7 @@ dd {
   }
 
   .opening .line {
-    font-size: clamp(4.5rem, 10.8vw, 13.25rem);
+    font-size: clamp(4.25rem, 9.6vw, 12rem);
   }
 
   .opening img {
@@ -381,8 +388,8 @@ dd {
     grid-template-columns: 1fr 2fr;
   }
 
-  .focus {
-    grid-template-columns: 1fr 1fr;
+  .spoken {
+    grid-template-columns: 1fr 2fr;
   }
 
   .talks li {

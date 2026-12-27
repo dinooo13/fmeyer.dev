@@ -8,7 +8,7 @@ useConceptSeo('Redesign concepts')
   <div class="overview">
     <h1>Three directions for fmeyer.dev</h1>
     <p class="intro">
-      Each one is a working site with your real content, in light and dark. Use the bar at the bottom to see the same page in another design.
+      Each one makes its own argument from your talks and labs, and works in light and dark. Use the bar at the bottom to see the same page in another design.
     </p>
     <ul>
       <li
@@ -20,7 +20,7 @@ useConceptSeo('Redesign concepts')
         </h2>
         <div>
           <p>{{ concept.idea }}</p>
-          <p><strong>Leads with:</strong> {{ concept.leads }}</p>
+          <p><strong>Opens with:</strong> {{ concept.leads }}</p>
           <p><strong>Speaks to:</strong> {{ concept.suits }}</p>
         </div>
       </li>

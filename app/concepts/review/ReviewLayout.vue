@@ -2,6 +2,7 @@
 import ConceptSwitcher from '../ConceptSwitcher.vue'
 import ThemeToggle from '../ThemeToggle.vue'
 import { useProfiles } from '../shared'
+import { contact } from './copy'
 
 const { email, profiles } = useProfiles()
 
@@ -43,8 +44,8 @@ const links = [
       class="row contact"
     >
       <div>
-        <h2>Found a claim you want to question?</h2>
-        <p>Write to me about a talk, a workshop, or an internal session.</p>
+        <h2>{{ contact.title }}</h2>
+        <p>{{ contact.text }}</p>
         <a
           class="serif mail"
           :href="`mailto:${email}`"

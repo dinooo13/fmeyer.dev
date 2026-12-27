@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { IndexCollectionItem } from '@nuxt/content'
+import { experience as experienceCopy } from './copy'
 
 const props = defineProps<{ experience: IndexCollectionItem['experience'] }>()
 
@@ -82,7 +83,7 @@ const lanes = computed(() => Math.max(...runs.value.map(run => run.lane)) + 1)
           <p>{{ item.period.replace(' - ', ' to ') }}</p>
         </div>
         <p class="summary">
-          {{ item.summary }}
+          {{ experienceCopy[item.title] ?? item.summary }}
         </p>
       </li>
     </ol>

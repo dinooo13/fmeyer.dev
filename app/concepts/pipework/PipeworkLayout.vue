@@ -2,11 +2,12 @@
 import ConceptSwitcher from '../ConceptSwitcher.vue'
 import ThemeToggle from '../ThemeToggle.vue'
 import { useProfiles } from '../shared'
+import { contact } from './copy'
 
 const { email, profiles } = useProfiles()
 
 const links = [
-  { label: 'Focus', to: '/concepts/pipework/#focus' },
+  { label: 'Process', to: '/concepts/pipework/#process' },
   { label: 'Labs', to: '/concepts/pipework/#labs' },
   { label: 'Talks', to: '/concepts/pipework/#talks' },
   { label: 'Experience', to: '/concepts/pipework/#experience' }
@@ -54,8 +55,8 @@ const links = [
         />
       </div>
       <div>
-        <h2>Is your process the bottleneck?</h2>
-        <p>Write to me about a talk, a workshop, or an internal session.</p>
+        <h2>{{ contact.title }}</h2>
+        <p>{{ contact.text }}</p>
         <a
           class="mail"
           :href="`mailto:${email}`"

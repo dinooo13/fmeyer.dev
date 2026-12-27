@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { labLinks, talkDay, talkLinks, useConceptData, useConceptSeo } from '../shared'
+import { labLinks, slugOf, talkDay, talkLinks, useConceptData, useConceptSeo } from '../shared'
+import { labs as labCopy, process, review, talks as talkCopy } from './copy'
 import PipeworkExperience from './PipeworkExperience.vue'
 import PipeworkHero from './PipeworkHero.vue'
+import PipeworkNarrows from './PipeworkNarrows.vue'
 
 const { data } = await useConceptData()
 
@@ -13,22 +15,51 @@ useConceptSeo('Pipework concept')
     <PipeworkHero :page="data.page" />
 
     <section
-      id="focus"
-      class="block focus blue"
-      aria-labelledby="pipework-focus"
+      id="process"
+      class="block process blue"
+      aria-labelledby="pipework-process"
     >
-      <h2 id="pipework-focus">
-        {{ data.page.focus.description }}
+      <h2 id="pipework-process">
+        {{ process.title }}
       </h2>
-      <dl>
-        <div
-          v-for="item in data.page.focus.items"
-          :key="item.title"
+      <p class="intro">
+        {{ process.intro }}
+      </p>
+      <ol>
+        <li
+          v-for="step in process.steps"
+          :key="step.before"
         >
-          <dt>{{ item.title }}</dt>
-          <dd>{{ item.description }}</dd>
-        </div>
-      </dl>
+          <p class="before">
+            {{ step.before }}
+          </p>
+          <span
+            class="run upright yellow"
+            aria-hidden="true"
+          />
+          <p class="after">
+            {{ step.after }}
+          </p>
+        </li>
+      </ol>
+      <p class="people">
+        {{ process.people }}
+      </p>
+    </section>
+
+    <section
+      id="review"
+      class="narrows"
+      aria-labelledby="pipework-review"
+    >
+      <h2 id="pipework-review">
+        {{ review.title }}
+      </h2>
+      <PipeworkNarrows />
+      <div class="reasons">
+        <p>{{ review.why }}</p>
+        <p>{{ review.budget }}</p>
+      </div>
     </section>
 
     <section
@@ -37,11 +68,8 @@ useConceptSeo('Pipework concept')
       aria-labelledby="pipework-labs"
     >
       <h2 id="pipework-labs">
-        Labs
+        {{ labCopy.title }}
       </h2>
-      <p class="intro">
-        {{ data.page.labs.description }}
-      </p>
       <ul class="manifold yellow">
         <li
           v-for="lab in data.labs"
@@ -55,7 +83,7 @@ useConceptSeo('Pipework concept')
             <h3>
               <NuxtLink :to="`/concepts/pipework${getLabPath(lab)}`">{{ lab.title }}</NuxtLink>
             </h3>
-            <p>{{ lab.description }}</p>
+            <p>{{ labCopy.items[slugOf(lab)] ?? lab.description }}</p>
             <p class="links">
               <a
                 v-for="link in labLinks(lab)"
@@ -89,6 +117,7 @@ useConceptSeo('Pipework concept')
             <h3>
               <NuxtLink :to="`/concepts/pipework${getTalkPath(talk)}`">{{ talk.title }}</NuxtLink>
             </h3>
+            <p>{{ talkCopy[slugOf(talk)] ?? talk.summary }}</p>
             <p
               v-if="talk.resources?.length"
               class="links"
@@ -122,30 +151,89 @@ useConceptSeo('Pipework concept')
   padding: clamp(56px, 7vw, 104px) var(--page);
 }
 
-.focus {
+.process {
   background: var(--c);
   color: #fff;
 }
 
-.focus dl {
-  display: grid;
-  gap: 32px 64px;
+.process ol {
   margin-top: 40px;
 }
 
-dt {
-  font-size: 1.5rem;
-  font-weight: 700;
-  line-height: 1.2;
+.process li {
+  display: grid;
+  grid-template: 'pipe before' 'pipe after' / 24px 1fr;
+  column-gap: 24px;
 }
 
-dd {
+.before,
+.after {
+  font-size: 1.25rem;
+  line-height: 1.35;
+}
+
+.before {
+  grid-area: before;
+  padding-top: 20px;
+}
+
+.after {
+  grid-area: after;
+  padding: 4px 0 20px;
+  font-weight: 700;
+}
+
+/* One pipe runs down the list, with a flange at every step. */
+.process .run {
+  position: relative;
+  grid-area: pipe;
+}
+
+.process .run::before {
+  position: absolute;
+  top: 26px;
+  right: -6px;
+  left: -6px;
+  height: 12px;
+  border-radius: 2px;
+  background: #10222c;
+  content: '';
+}
+
+.people {
+  margin-top: 32px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.narrows {
+  padding-block: clamp(56px, 7vw, 104px);
+  background: var(--panel);
+}
+
+.narrows h2,
+.reasons {
+  padding-inline: var(--page);
+}
+
+.narrows figure {
+  margin-top: 40px;
+}
+
+.reasons {
+  display: grid;
+  gap: 20px 64px;
+  margin-top: 36px;
+  font-size: 1.25rem;
+}
+
+.reasons p {
   max-width: 52ch;
-  margin-top: 8px;
 }
 
 .intro {
-  max-width: 48ch;
+  max-width: 60ch;
   margin-top: 14px;
 }
 
@@ -232,7 +320,21 @@ h3 {
 }
 
 @media (min-width: 700px) {
-  .focus dl {
+  .process li {
+    grid-template: 'before pipe after' / 1fr 34px 1.4fr;
+    column-gap: 40px;
+  }
+
+  .before,
+  .after {
+    padding-block: 20px;
+  }
+
+  .before {
+    text-align: right;
+  }
+
+  .reasons {
     grid-template-columns: 1fr 1fr;
   }
 }

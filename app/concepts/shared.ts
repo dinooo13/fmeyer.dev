@@ -6,22 +6,22 @@ export const concepts: { slug: ConceptSlug, name: string, idea: string, leads: s
   {
     slug: 'review',
     name: 'Review',
-    idea: 'The site is a document under review. Four claims in the introduction are highlighted, and the margin holds the evidence for each. Visitors tick claims off as they check them.',
-    leads: 'Your argument that engineers should review outcomes.',
-    suits: 'Engineering leaders deciding whether your approach holds up.'
+    idea: 'The site is a document under review. Four claims are highlighted in the opening statement, and the margin holds the evidence for each. Visitors tick claims off as they check them.',
+    leads: '“Agents write more code than teams can review.”',
+    suits: 'Engineering leaders who want proof before they trust a new way of working.'
   },
   {
     slug: 'pipework',
     name: 'Pipework',
-    idea: 'The delivery process is on the outside of the building, like the coloured pipes on the Centre Pompidou. A ticket travels through your four building blocks, and closing a valve shows what fails without it.',
-    leads: 'Your argument that the friction sits in the process.',
-    suits: 'Teams who want to understand what you build.'
+    idea: 'A ticket travels through coloured pipes, like the ones outside the Centre Pompidou. Shut a valve to see what happens without that step, then follow the pipe to where it narrows: review.',
+    leads: '“Coding was never the bottleneck. Review is now.”',
+    suits: 'Teams who want to know what you would change in their process.'
   },
   {
     slug: 'keynote',
     name: 'Keynote',
-    idea: 'The site is your talk. Lines from your talk abstracts and your introduction fill the slides, with the details below as speaker notes and your portrait up front.',
-    leads: 'You, as the person who brings others along.',
+    idea: 'The site is your talk. Five lines from your slides fill the screen in the order of an argument, with short speaker notes under each and your portrait up front.',
+    leads: '“The agent writes code. You do everything else.”',
     suits: 'Event organisers and companies booking a talk or workshop.'
   }
 ]
@@ -63,6 +63,12 @@ export const talkLinks = (talk: TalksCollectionItem): ConceptLink[] =>
     href: resource.href
   }))
 
+// Browsers open the PDF at the given page.
+export const slideLink = (talk: TalksCollectionItem, slide: number): ConceptLink | null => {
+  const slides = resolveTalkResources(talk.resources).find(resource => resource.kind === 'slides')
+  return slides ? { label: `Open slide ${slide}`, href: `${slides.href}#page=${slide}` } : null
+}
+
 export const labLinks = (lab: LabsCollectionItem): ConceptLink[] => [
   ...(lab.url ? [{ label: 'Open the project', href: lab.url }] : []),
   ...(lab.repoUrl ? [{ label: 'Read the code', href: lab.repoUrl }] : [])
@@ -78,15 +84,31 @@ export const labStatusLabels: Record<LabStatus, string> = {
 const formatDay = (value: string | Date) =>
   new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(value))
 
+// content/labs/good-vibes-only.yml still describes the first plugin,
+// usage-limits. This follows the project's current README.
+const currentLabText: Record<string, Pick<ConceptEntry, 'lead' | 'sections'>> = {
+  'good-vibes-only': {
+    lead: 'Fourteen workflow skills for Claude Code, Codex and Antigravity. They take an agent\'s work from "done, I think" to merged, deployed and checked live.',
+    sections: [
+      { heading: 'Challenge', text: 'An agent says it is done long before a change is in production. Someone still has to try it out, get it reviewed, watch the pipeline, merge it and check that the deployment worked.' },
+      { heading: 'Approach', text: 'Some skills do one job, others combine them. The verify skill proves a change in the browser, a simulator or the real app. The review-loop skill hands it to fresh reviewers until they approve. The ship-it skill runs both, looks after the pull request, merges, deploys and checks the result live. The fan-out skill does this for several issues at once, after you approve the plans.' },
+      { heading: 'What it won\'t do', items: ['It merges only if you ask for it.', 'It shows you comments as drafts before other people see them.'] },
+      { heading: 'Limits', items: ['Reviews by models from different providers need T3 Code, an app for running coding agents. Elsewhere, one provider does the review.'] }
+    ]
+  }
+}
+
 export const toLabEntry = (lab: LabsCollectionItem): ConceptEntry => ({
   kind: 'labs',
   title: lab.title,
-  lead: lab.description,
-  sections: [
-    { heading: 'Challenge', text: lab.challenge },
-    { heading: 'Approach', text: lab.approach },
-    { heading: 'Next steps', items: lab.nextSteps }
-  ],
+  ...(currentLabText[slugOf(lab)] ?? {
+    lead: lab.description,
+    sections: [
+      { heading: 'Challenge', text: lab.challenge },
+      { heading: 'Approach', text: lab.approach },
+      { heading: 'Next steps', items: lab.nextSteps }
+    ]
+  }),
   facts: withoutEmpty([
     { label: 'Status', value: labStatusLabels[lab.status] },
     { label: 'Date', value: formatDay(lab.date) },
@@ -120,6 +142,9 @@ export const toTalkEntry = (talk: TalksCollectionItem): ConceptEntry => ({
 
 // "November 5, 2026 · 15:15" carries the time as well; the day is enough in lists.
 export const talkDay = (talk: Pick<TalksCollectionItem, 'dateLabel'>) => talk.dateLabel.split(' · ')[0]!
+
+// The last part of a stem, which the copy files use as key.
+export const slugOf = (entry: { stem: string }) => entry.stem.split('/').at(-1)!
 
 export const labStem = (slug: string) => `labs/${slug}`
 export const talkStem = (slug: string) => `speaking/${slug}`

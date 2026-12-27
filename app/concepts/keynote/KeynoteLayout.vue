@@ -2,6 +2,7 @@
 import ConceptSwitcher from '../ConceptSwitcher.vue'
 import ThemeToggle from '../ThemeToggle.vue'
 import { useProfiles } from '../shared'
+import { contact } from './copy'
 
 const { email, profiles } = useProfiles()
 
@@ -43,10 +44,10 @@ const links = [
       class="lead contact"
     >
       <h2 class="line">
-        Let's talk.
+        {{ contact.title }}
       </h2>
       <div>
-        <p>Tell me about your event, your team, or the session you have in mind.</p>
+        <p>{{ contact.text }}</p>
         <a
           class="mail"
           :href="`mailto:${email}`"
@@ -130,8 +131,19 @@ const links = [
 }
 
 .keynote .slide .line {
-  max-width: 7.5em;
-  font-size: clamp(4.5rem, 14.5vw, 15rem);
+  max-width: 8.5em;
+  font-size: clamp(2.5rem, 12.4vw, 12.5rem);
+}
+
+/* On a phone each line fills the width; the closing one has the longest word. */
+@media (max-width: 759px) {
+  .keynote .slide .line {
+    font-size: 15.5vw;
+  }
+
+  .keynote .slide.lead .line {
+    font-size: 13vw;
+  }
 }
 
 .keynote .plum { background: var(--plum); color: var(--rose); }

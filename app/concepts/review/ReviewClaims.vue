@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { IndexCollectionItem, LabsCollectionItem, TalksCollectionItem } from '@nuxt/content'
-import type { ConceptLink } from '../shared'
-import { labLinks, labStem, talkLinks, talkStem } from '../shared'
+import type { Claim } from './copy'
+import { labLinks, labStem, slideLink, talkStem } from '../shared'
+import { claims, statement } from './copy'
 
 const props = defineProps<{
   page: IndexCollectionItem
@@ -9,80 +10,34 @@ const props = defineProps<{
   talks: TalksCollectionItem[]
 }>()
 
-type Claim = { id: string, phrase: string, source: string, evidence: string, links: ConceptLink[] }
-
-const lab = (slug: string) => props.labs.find(item => item.stem === labStem(slug))
-const talk = (slug: string) => props.talks.find(item => item.stem === talkStem(slug))
-
-// Each claim is a phrase from the introduction, paired with content that backs
-// it up. A claim whose phrase or source has gone from the content is dropped.
-const claims = computed<Claim[]>(() => {
-  const role = props.page.experience.items[0]
-  const onboarding = talk('onboarding-your-agent')
-  const factory = lab('habit-tracker')
-  const pladder = lab('pladder')
-
-  const all: (Claim | null)[] = [
-    role
-      ? {
-          id: 'move',
-          phrase: 'make the move to agentic engineering',
-          source: `${role.title}, ${role.organization}`,
-          evidence: role.highlights[0] ?? role.summary,
-          links: [{ label: 'See my work history', href: '#history' }]
-        }
-      : null,
-    onboarding
-      ? {
-          id: 'teams',
-          phrase: 'shaping how teams work with agents',
-          source: `${onboarding.title}, ${onboarding.event}`,
-          evidence: 'How eventim onboarded an agent like a new engineer, with access to GitLab and Jira.',
-          links: talkLinks(onboarding)
-        }
-      : null,
-    factory
-      ? {
-          id: 'tooling',
-          phrase: 'building the tooling and workflows',
-          source: factory.title,
-          evidence: 'Seven scheduled agents take each issue from plan to a reviewed and tested pull request.',
-          links: labLinks(factory)
-        }
-      : null,
-    pladder
-      ? {
-          id: 'hands-on',
-          phrase: 'staying hands-on',
-          source: pladder.title,
-          evidence: 'Push-to-talk dictation for macOS, built for talking to coding agents. An M1 pastes in a median of 0.195 seconds.',
-          links: labLinks(pladder)
-        }
-      : null
-  ]
-
-  return all.filter((claim): claim is Claim => claim !== null && props.page.hero.intro.includes(claim.phrase))
-})
-
-// The introduction, cut into plain text and claims.
-const parts = computed(() => {
+// The statement, cut into plain text and claims.
+const parts = (() => {
   const result: { text: string, claim?: Claim }[] = []
-  let rest = props.page.hero.intro
-  const ordered = claims.value.slice().sort((left, right) => rest.indexOf(left.phrase) - rest.indexOf(right.phrase))
-  for (const claim of ordered) {
+  let rest = statement
+  for (const claim of claims) {
     const start = rest.indexOf(claim.phrase)
-    if (start < 0) continue
     result.push({ text: rest.slice(0, start) }, { text: claim.phrase, claim })
     rest = rest.slice(start + claim.phrase.length)
   }
   return [...result, { text: rest }]
-})
+})()
 
-const active = ref(claims.value[0]?.id)
+const evidence = computed(() => claims.map((claim) => {
+  const { source } = claim
+  if ('lab' in source) {
+    const lab = props.labs.find(item => item.stem === labStem(source.lab))
+    return { ...claim, links: lab ? labLinks(lab) : [] }
+  }
+  const talk = props.talks.find(item => item.stem === talkStem(source.talk))
+  const slide = talk && slideLink(talk, source.slide)
+  return { ...claim, links: slide ? [slide] : [] }
+}))
+
+const active = ref(claims[0]?.id)
 const checked = ref<string[]>([])
 
 const status = computed(() => {
-  const total = claims.value.length
+  const total = claims.length
   if (!checked.value.length) return `${total} claims, each with its evidence`
   if (checked.value.length === total) return `All ${total} claims checked. Your verdict?`
   return `${checked.value.length} of ${total} claims checked`
@@ -174,14 +129,14 @@ watch(active, draw, { flush: 'post' })
       </p>
       <ul aria-label="Evidence">
         <li
-          v-for="claim in claims"
+          v-for="claim in evidence"
           :id="`evidence-${claim.id}`"
           :key="claim.id"
           :class="{ active: active === claim.id }"
           @pointerenter="active = claim.id"
           @focusin="active = claim.id"
         >
-          <h2>{{ claim.source }}</h2>
+          <h2>{{ claim.title }}</h2>
           <label>
             <input
               v-model="checked"
@@ -196,7 +151,7 @@ watch(active, draw, { flush: 'post' })
               v-for="link in claim.links"
               :key="link.href"
               :href="link.href"
-            >{{ link.label }}<span class="sr-only"> for {{ claim.source }}</span></a>
+            >{{ link.label }}<span class="sr-only"> for {{ claim.title }}</span></a>
           </p>
         </li>
       </ul>

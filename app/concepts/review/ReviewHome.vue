@@ -1,28 +1,11 @@
 <script setup lang="ts">
-import { labLinks, labStatusLabels, labStem, talkDay, talkLinks, talkStem, useConceptData, useConceptSeo } from '../shared'
+import { labLinks, labStatusLabels, slugOf, talkDay, talkLinks, useConceptData, useConceptSeo } from '../shared'
+import { changes, history, labs as labCopy, talks as talkCopy } from './copy'
 import ReviewClaims from './ReviewClaims.vue'
 
 const { data } = await useConceptData()
 
 useConceptSeo('Review concept')
-
-// The labs and talks that back up each focus area, by its title in index.yml.
-const backing: Record<string, string[]> = {
-  'Agentic engineering transformation': [talkStem('onboarding-your-agent-code-talks'), talkStem('onboarding-your-agent')],
-  'Agent-ready tooling and workflows': [labStem('habit-tracker'), labStem('good-vibes-only')],
-  'Enablement and coaching': [talkStem('spec-code-verify'), talkStem('spec-driven-development-online-course')]
-}
-
-const focus = computed(() => data.value?.page?.focus.items.map((item) => {
-  const stems = backing[item.title] ?? []
-  const talks = data.value!.talks.filter(talk => stems.includes(talk.stem))
-    .map(talk => ({ title: talk.title.split(': ')[0]!, event: talk.event, detail: `${talk.format}, ${talk.event}`, to: `/concepts/review${getTalkPath(talk)}` }))
-  const labs = data.value!.labs.filter(lab => stems.includes(lab.stem))
-    .map(lab => ({ title: lab.title, event: undefined, detail: lab.tags.join(', '), to: `/concepts/review${getLabPath(lab)}` }))
-  return { ...item, sources: [...talks, ...labs] }
-}) ?? [])
-
-const events = computed(() => [...new Set(data.value?.talks.map(talk => talk.event))])
 </script>
 
 <template>
@@ -35,52 +18,34 @@ const events = computed(() => [...new Set(data.value?.talks.map(talk => talk.eve
 
     <section
       class="block"
-      aria-labelledby="review-focus"
+      aria-labelledby="review-changes"
     >
       <div class="row head">
-        <h2 id="review-focus">
-          {{ data.page.focus.description }}
-        </h2>
-        <div class="aside" />
+        <div>
+          <h2 id="review-changes">
+            {{ changes.title }}
+          </h2>
+          <p>{{ changes.intro }}</p>
+        </div>
+        <div class="aside bottom">
+          <p>{{ changes.margin }}</p>
+        </div>
       </div>
-      <ul>
+      <ol>
         <li
-          v-for="item in focus"
-          :key="item.title"
+          v-for="change in changes.items"
+          :key="change.title"
           class="row item"
         >
           <div>
-            <h3>{{ item.title }}</h3>
-            <p>{{ item.description }}</p>
+            <h3>{{ change.title }}</h3>
+            <p>{{ change.text }}</p>
           </div>
           <div class="aside">
-            <ul
-              v-if="item.sources.length"
-              class="sources"
-            >
-              <li
-                v-for="source in item.sources"
-                :key="source.to"
-              >
-                <NuxtLink
-                  :to="source.to"
-                  class="source"
-                >{{ source.title }}<span
-                  v-if="source.event"
-                  class="sr-only"
-                >, {{ source.event }}</span></NuxtLink>
-                <p>{{ source.detail }}</p>
-              </li>
-            </ul>
-            <template v-else-if="item.title === 'Speaking and sharing'">
-              <p class="source">
-                Where I have spoken so far
-              </p>
-              <p>{{ events.join(', ') }}</p>
-            </template>
+            <p>{{ change.check }}</p>
           </div>
         </li>
-      </ul>
+      </ol>
     </section>
 
     <section
@@ -90,7 +55,7 @@ const events = computed(() => [...new Set(data.value?.talks.map(talk => talk.eve
     >
       <div class="row head">
         <h2 id="review-talks">
-          Talks and workshops
+          What I claim in my talks
         </h2>
         <div class="aside" />
       </div>
@@ -104,7 +69,7 @@ const events = computed(() => [...new Set(data.value?.talks.map(talk => talk.eve
             <h3>
               <NuxtLink :to="`/concepts/review${getTalkPath(talk)}`">{{ talk.title }}</NuxtLink>
             </h3>
-            <p>{{ talk.summary }}</p>
+            <p>{{ talkCopy[slugOf(talk)] ?? talk.summary }}</p>
           </div>
           <div class="aside">
             <p class="source">
@@ -133,7 +98,7 @@ const events = computed(() => [...new Set(data.value?.talks.map(talk => talk.eve
     >
       <div class="row head">
         <h2 id="review-labs">
-          Labs
+          What my labs show, and what is still open
         </h2>
         <div class="aside" />
       </div>
@@ -147,7 +112,10 @@ const events = computed(() => [...new Set(data.value?.talks.map(talk => talk.eve
             <h3>
               <NuxtLink :to="`/concepts/review${getLabPath(lab)}`">{{ lab.title }}</NuxtLink>
             </h3>
-            <p>{{ lab.description }}</p>
+            <p>{{ labCopy[slugOf(lab)]?.shows ?? lab.description }}</p>
+            <p v-if="labCopy[slugOf(lab)]">
+              <strong>Still open:</strong> {{ labCopy[slugOf(lab)]!.open }}
+            </p>
           </div>
           <div class="aside">
             <p class="source">
@@ -185,14 +153,7 @@ const events = computed(() => [...new Set(data.value?.talks.map(talk => talk.eve
         >
           <div>
             <h3>{{ role.title }}</h3>
-            <ul class="highlights">
-              <li
-                v-for="highlight in role.highlights"
-                :key="highlight"
-              >
-                {{ highlight }}
-              </li>
-            </ul>
+            <p>{{ history[role.title] ?? role.summary }}</p>
           </div>
           <div class="aside">
             <p class="source">
@@ -221,6 +182,15 @@ const events = computed(() => [...new Set(data.value?.talks.map(talk => talk.eve
   line-height: 1.15;
 }
 
+.head > .bottom {
+  align-content: end;
+}
+
+.head > .bottom p {
+  color: inherit;
+  font-weight: 700;
+}
+
 .item > * {
   padding-block: 26px;
 }
@@ -232,16 +202,11 @@ const events = computed(() => [...new Set(data.value?.talks.map(talk => talk.eve
   line-height: 1.3;
 }
 
-.item > div:first-child > p,
-.highlights {
+.head p,
+.item > div:first-child > p {
   max-width: 68ch;
   margin-top: 8px;
   color: var(--soft);
-}
-
-.highlights {
-  padding-left: 1.1em;
-  list-style: disc;
 }
 
 .item:last-child > * {
@@ -250,11 +215,6 @@ const events = computed(() => [...new Set(data.value?.talks.map(talk => talk.eve
 
 .source {
   font-weight: 700;
-}
-
-.sources {
-  display: grid;
-  gap: 12px;
 }
 
 .links {
