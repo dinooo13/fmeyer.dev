@@ -36,7 +36,7 @@ export const useConceptData = () => useAsyncData('concepts', async () => {
   return { page, labs: sortLabs(labs), talks: sortTalks(talks) }
 })
 
-export type ConceptLink = { label: string, href: string }
+type ConceptLink = { label: string, href: string }
 
 export type ConceptEntry = {
   kind: 'labs' | 'speaking'
@@ -86,8 +86,9 @@ const formatDay = (value: string | Date) =>
 
 // content/labs/good-vibes-only.yml still describes the first plugin,
 // usage-limits. This follows the project's current README.
-const currentLabText: Record<string, Pick<ConceptEntry, 'lead' | 'sections'>> = {
+const currentLabText: Record<string, Pick<ConceptEntry, 'lead' | 'sections'> & { tags: string[] }> = {
   'good-vibes-only': {
+    tags: ['Claude Code', 'Codex', 'Antigravity', 'Agent skills'],
     lead: 'Fourteen workflow skills for Claude Code, Codex and Antigravity. They take an agent\'s work from "done, I think" to merged, deployed and checked live.',
     sections: [
       { heading: 'Challenge', text: 'An agent says it is done long before a change is in production. Someone still has to try it out, get it reviewed, watch the pipeline, merge it and check that the deployment worked.' },
@@ -98,22 +99,22 @@ const currentLabText: Record<string, Pick<ConceptEntry, 'lead' | 'sections'>> = 
   }
 }
 
+export const labTags = (lab: LabsCollectionItem) => currentLabText[slugOf(lab)]?.tags ?? lab.tags
+
 export const toLabEntry = (lab: LabsCollectionItem): ConceptEntry => ({
   kind: 'labs',
   title: lab.title,
-  ...(currentLabText[slugOf(lab)] ?? {
-    lead: lab.description,
-    sections: [
-      { heading: 'Challenge', text: lab.challenge },
-      { heading: 'Approach', text: lab.approach },
-      { heading: 'Next steps', items: lab.nextSteps }
-    ]
-  }),
+  lead: currentLabText[slugOf(lab)]?.lead ?? lab.description,
+  sections: currentLabText[slugOf(lab)]?.sections ?? [
+    { heading: 'Challenge', text: lab.challenge },
+    { heading: 'Approach', text: lab.approach },
+    { heading: 'Next steps', items: lab.nextSteps }
+  ],
   facts: withoutEmpty([
     { label: 'Status', value: labStatusLabels[lab.status] },
     { label: 'Date', value: formatDay(lab.date) },
-    { label: 'Topics', value: lab.tags.join(', ') },
-    { label: 'Note', value: lab.note }
+    { label: 'Topics', value: labTags(lab).join(', ') },
+    { label: 'Note', value: currentLabText[slugOf(lab)] ? undefined : lab.note }
   ]),
   links: labLinks(lab)
 })

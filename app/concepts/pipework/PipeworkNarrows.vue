@@ -8,17 +8,18 @@ const narrow = 24
 // A band along the pipe between two shares of its height, from -1 (top edge)
 // to 1 (bottom edge).
 const band = (top: number, bottom: number) =>
-  `M0 ${top * wide}H660L780 ${top * narrow}H1440V${bottom * narrow}H780L660 ${bottom * wide}H0Z`
+  `M-240 ${top * wide}H660L780 ${top * narrow}H1680V${bottom * narrow}H780L660 ${bottom * wide}H-240Z`
 
-const capsules = [[330, -46], [430, 2], [350, 48], [520, -40], [590, 24], [500, 50], [240, 4], [130, -34], [150, 44], [1010, 0]]
+const capsules = [[330, -46], [430, 2], [350, 48], [520, -40], [590, 24], [500, 50], [240, 4], [130, -34], [150, 44], [-40, 40], [-90, -20], [30, 0], [890, 0]]
 </script>
 
 <template>
   <figure class="red">
     <svg
-      viewBox="0 -100 1440 200"
+      viewBox="-240 -100 1920 200"
       preserveAspectRatio="xMidYMid slice"
-      aria-hidden="true"
+      role="img"
+      aria-label="A wide pipe full of changes narrows to a thin one that lets through one at a time."
     >
       <path
         class="base"
@@ -65,7 +66,7 @@ const capsules = [[330, -46], [430, 2], [350, 48], [520, -40], [590, 24], [500, 
       </g>
     </svg>
     <figcaption>
-      <span>{{ review.wide }}</span>
+      <span>{{ review.wide }}<span class="sr-only">, compared with</span></span>
       <span>{{ review.narrow }}</span>
     </figcaption>
   </figure>
@@ -75,7 +76,7 @@ const capsules = [[330, -46], [430, 2], [350, 48], [520, -40], [590, 24], [500, 
 svg {
   display: block;
   width: 100%;
-  height: clamp(130px, 14vw, 230px);
+  height: max(130px, min(14vw, 230px), 10.5vw);
 }
 
 .base { fill: var(--c); }

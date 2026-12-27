@@ -15,7 +15,7 @@ export const opening = {
   slide: 4
 }
 
-export const intro = 'I give talks and workshops about coding agents in large companies, in English or German. They run from a 20-minute keynote to a full day of building a workflow in your own repository.'
+export const intro = 'I give talks and workshops about working with coding agents, in English or German. They run from a 20-minute keynote to a full day of building a workflow in your own repository.'
 
 export const openingNotes = 'At eventim, agents gave us faster code and little impact. An engineer still read the ticket, opened the merge request, babysat the pipeline and deployed for QA. So we onboarded the agent like a new colleague: access to our tools, and our process written down.'
 

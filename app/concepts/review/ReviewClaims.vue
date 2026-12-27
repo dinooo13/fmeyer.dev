@@ -16,6 +16,7 @@ const parts = (() => {
   let rest = statement
   for (const claim of claims) {
     const start = rest.indexOf(claim.phrase)
+    if (start < 0) continue
     result.push({ text: rest.slice(0, start) }, { text: claim.phrase, claim })
     rest = rest.slice(start + claim.phrase.length)
   }
@@ -136,7 +137,7 @@ watch(active, draw, { flush: 'post' })
           @pointerenter="active = claim.id"
           @focusin="active = claim.id"
         >
-          <h2>{{ claim.title }}</h2>
+          <h2><span class="sr-only">Evidence for “{{ claim.phrase }}”: </span>{{ claim.title }}</h2>
           <label>
             <input
               v-model="checked"
@@ -151,7 +152,7 @@ watch(active, draw, { flush: 'post' })
               v-for="link in claim.links"
               :key="link.href"
               :href="link.href"
-            >{{ link.label }}<span class="sr-only"> for {{ claim.title }}</span></a>
+            >{{ link.label }}<span class="sr-only"> as evidence for “{{ claim.phrase }}”</span></a>
           </p>
         </li>
       </ul>

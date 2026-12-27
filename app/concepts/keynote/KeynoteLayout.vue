@@ -173,6 +173,11 @@ const links = [
     position: sticky;
     top: 0;
   }
+
+  /* Its link stays visible when the keyboard reaches it under the notes. */
+  .keynote section > .slide:has(:focus-visible) {
+    z-index: 1;
+  }
 }
 </style>
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { labLinks, labStatusLabels, slugOf, talkDay, talkLinks, useConceptData, useConceptSeo } from '../shared'
+import { labLinks, labStatusLabels, labTags, slugOf, talkDay, talkLinks, useConceptData, useConceptSeo } from '../shared'
 import { changes, history, labs as labCopy, talks as talkCopy } from './copy'
 import ReviewClaims from './ReviewClaims.vue'
 
@@ -42,7 +42,7 @@ useConceptSeo('Review concept')
             <p>{{ change.text }}</p>
           </div>
           <div class="aside">
-            <p>{{ change.check }}</p>
+            <p><strong class="check">{{ changes.margin }}: </strong>{{ change.check }}</p>
           </div>
         </li>
       </ol>
@@ -121,7 +121,7 @@ useConceptSeo('Review concept')
             <p class="source">
               {{ labStatusLabels[lab.status] }}
             </p>
-            <p>{{ lab.tags.join(', ') }}</p>
+            <p>{{ labTags(lab).join(', ') }}</p>
             <p class="links">
               <a
                 v-for="link in labLinks(lab)"
@@ -225,6 +225,18 @@ useConceptSeo('Review concept')
 
 .links a {
   padding-block: 6px;
+}
+
+/* The column heading says it once; every note still carries it for screen readers. */
+@media (min-width: 960px) {
+  .check {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 @media (max-width: 959px) {

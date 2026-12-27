@@ -13,6 +13,9 @@ const cite = (source: { talk: string, slide: number }) => {
   const href = talk && slideLink(talk, source.slide)?.href
   return href ? { label: `Slide ${source.slide}, ${talk.event}`, href } : null
 }
+const openingCite = computed(() => cite(opening))
+const citedSlides = computed(() => slides.map(slide => ({ ...slide, cite: cite(slide) })))
+
 // In English, like the page.
 const recorded = computed(() => data.value?.talks
   .filter(talk => talk.language === 'English')
@@ -34,10 +37,10 @@ const career = computed(() => data.value?.page?.experience.items.slice().reverse
           {{ opening.line }}
         </blockquote>
         <p
-          v-if="cite(opening)"
+          v-if="openingCite"
           class="cite"
         >
-          <a :href="cite(opening)!.href">{{ cite(opening)!.label }}</a>
+          <a :href="openingCite.href">{{ openingCite.label }}</a>
         </p>
       </div>
       <NuxtImg
@@ -79,19 +82,22 @@ const career = computed(() => data.value?.page?.experience.items.slice().reverse
     </div>
 
     <section
-      v-for="slide in slides"
+      v-for="slide in citedSlides"
       :key="slide.line"
-      :aria-label="slide.line"
+      :aria-labelledby="`keynote-slide-${slide.slide}`"
     >
       <div
         class="slide"
         :class="slide.colour"
       >
-        <h2 class="line">
+        <h2
+          :id="`keynote-slide-${slide.slide}`"
+          class="line"
+        >
           {{ slide.line }}
         </h2>
-        <p v-if="cite(slide)">
-          <a :href="cite(slide)!.href">{{ cite(slide)!.label }}</a>
+        <p v-if="slide.cite">
+          <a :href="slide.cite.href">{{ slide.cite.label }}</a>
         </p>
       </div>
       <div class="notes spoken">
@@ -272,7 +278,6 @@ h1 {
 .spoken {
   display: grid;
   gap: 24px 64px;
-  max-width: 100%;
   font-size: clamp(1.25rem, 1.9vw, 1.625rem);
   line-height: 1.45;
 }

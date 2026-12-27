@@ -92,7 +92,7 @@ const outcome = computed(() => shutAt.value < 0
       </div>
       <div
         role="group"
-        aria-label="How a ticket becomes a reviewed result"
+        aria-label="How a ticket becomes a change that is ready for review"
       >
         <PipeworkDiagram
           class="wide"

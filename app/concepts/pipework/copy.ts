@@ -2,16 +2,16 @@
 
 export const hero = {
   title: 'Coding was never the bottleneck. Review is now.',
-  text: 'Agents write code fast, but tickets still wait for specs, pipelines and deployments. I connect agents to those steps, then help teams size each change so that reviewers can keep up.'
+  text: 'Agents write code fast, but tickets still wait for specs, pipelines and deployments. I connect agents to those steps, and show teams how to size each change so that reviewers can keep up.'
 }
 
 // The four building blocks come from "Onboarding Your Agent". What happens
 // without each one is written for this concept.
 export const blocks = [
-  { name: 'Specification', missing: 'The agent guesses what the ticket leaves open, and you find out in review.' },
+  { name: 'Specification', missing: 'The ticket leaves questions open, and without a spec the agent could only guess the answers.' },
   { name: 'Implementation', missing: 'The spec is ready, and an engineer still writes every line by hand.' },
   { name: 'Tools', missing: 'The code is written, but the agent can\'t open a merge request or deploy it. You do that.' },
-  { name: 'Verification', missing: 'Nobody has checked the change, so the reviewer has to find out whether it works.' }
+  { name: 'Verification', missing: 'The code is there, but nobody has checked that it works. It isn\'t ready for a reviewer.' }
 ]
 
 export const allOpen = {
@@ -26,8 +26,8 @@ export const process = {
   steps: [
     { before: 'You turn the ticket into a plan.', after: 'The agent reads the ticket and the code, asks about what is unclear and writes a spec for you to check.' },
     { before: 'You test the code yourself.', after: 'The agent writes a failing test first, then code until it passes, and commits each task.' },
-    { before: 'You open a merge request and assign reviewers.', after: 'The agent opens a draft, compares it with the spec, has a fresh agent review it and marks it ready for you.' },
-    { before: 'You babysit the pipeline.', after: 'The agent watches the pipeline, fixes what fails and pushes again.' },
+    { before: 'You open a merge request and assign reviewers.', after: 'The agent opens a draft, compares it with the spec and has a fresh agent review it.' },
+    { before: 'You babysit the pipeline.', after: 'The agent watches the pipeline, fixes what fails and pushes again until it passes. Then it marks the merge request ready for you.' },
     { before: 'You deploy the change for QA.', after: 'The agent asks where to deploy, starts the deployment and looks into it if it fails.' },
     { before: 'You click through the feature.', after: 'The agent runs the scenarios in a browser and adds screenshots to the ticket.' }
   ],
@@ -48,7 +48,7 @@ export const labs: { title: string, items: Record<string, string> } = {
   items: {
     'pladder': 'Typing long prompts is slow. With Pladder I hold a key and speak, and the text is there a median of 0.195 seconds after I let go, measured on an M1.',
     'habit-tracker': 'Someone has to pass an issue on from step to step. Here seven scheduled agents do it, and wait for a person to approve the plan and the merge.',
-    'good-vibes-only': 'After the code is written, someone has to look after the pull request until it is live. Fourteen skills let the agent do that: try it out, get it reviewed, fix the pipeline, deploy.'
+    'good-vibes-only': 'After the code is written, someone has to look after the pull request until it is live. Fourteen skills let the agent do that: try it out, get it reviewed, watch the pipeline, merge, deploy and check it live.'
   }
 }
 
@@ -62,11 +62,11 @@ export const talks: Record<string, string> = {
 
 // By job title in content/index.yml.
 export const experience: Record<string, string> = {
-  'Staff Agentic Engineer': 'I shape how teams work with agents in the Human Agentic Lab, and work on the ONLINE PLUS shop.',
+  'Staff Agentic Engineer': 'In the Human Agentic Lab, I shape how teams work with agents. I also work on the ONLINE PLUS shop.',
   'Chapter Lead Vue | Sales & Settlement': 'I looked after standards, tooling and developer experience for the Vue chapter while working on the product.',
-  'Software Development Expert': 'I built features from database to browser, led the Tixx online shop technically from January 2026 and helped teams bring agents into their delivery work.',
+  'Software Development Expert': 'I built features across the stack, led the Tixx online shop technically from January 2026 and helped teams bring agents into their delivery work.',
   'Software Developer': 'I worked on client projects after finishing my apprenticeship.',
-  'Ausbildung Fachinformatiker für Anwendungsentwicklung': 'I learned to build software, on real applications from the start.'
+  'Ausbildung Fachinformatiker für Anwendungsentwicklung': 'I trained as a software developer through practical application development.'
 }
 
 export const contact = {
