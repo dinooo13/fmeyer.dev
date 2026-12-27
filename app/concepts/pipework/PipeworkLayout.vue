@@ -142,6 +142,10 @@ const links = [
   letter-spacing: -0.015em;
 }
 
+.pipework h3 {
+  overflow-wrap: anywhere;
+}
+
 .pipework a {
   text-decoration: underline;
   text-decoration-thickness: 2px;

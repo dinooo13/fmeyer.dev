@@ -20,7 +20,7 @@ export const concepts: { slug: ConceptSlug, name: string, idea: string, leads: s
   {
     slug: 'keynote',
     name: 'Keynote',
-    idea: 'The site is your talk. Lines from your talk abstracts fill the slides, with the details below as speaker notes and your portrait up front.',
+    idea: 'The site is your talk. Lines from your talk abstracts and your introduction fill the slides, with the details below as speaker notes and your portrait up front.',
     leads: 'You, as the person who brings others along.',
     suits: 'Event organisers and companies booking a talk or workshop.'
   }

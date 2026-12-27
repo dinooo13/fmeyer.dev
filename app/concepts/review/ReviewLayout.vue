@@ -123,6 +123,15 @@ const links = [
   text-wrap: balance;
 }
 
+.review h3 {
+  overflow-wrap: anywhere;
+}
+
+/* The footer follows a short page directly, so the margin column never breaks. */
+.review main {
+  min-height: 0;
+}
+
 .review a {
   text-decoration: underline;
   text-decoration-thickness: 1.5px;
