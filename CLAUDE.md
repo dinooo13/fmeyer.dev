@@ -304,6 +304,14 @@ Before considering any change done, verify:
 - [ ] New pages call `usePageSeo(page)` and `defineOgImage('NuxtSeoSatori')`
 - [ ] New page types add appropriate `useSchemaOrg(...)` structured data
 
+## Redesign concepts
+
+`app/concepts/` holds three redesign directions (Review, Pipework, Keynote), served under `/concepts/`. `build/concepts-module.ts` registers their routes and layouts, and `nuxt.config.ts` only loads it for `pnpm dev` and when `NUXT_PUBLIC_NOINDEX=true` (PR previews). Production builds contain none of it.
+
+Each concept has its own text in `copy.ts`, written from the talks and labs in `content/` and the slide PDFs in `app/assets/`. Slide lines are quoted word for word; keep them that way.
+
+The concepts are throwaway comparisons: they style themselves with scoped CSS instead of `signal-*` classes, and skip OG images and page schema. Once a direction is chosen, move it into the regular pages, following the rules above, and delete the module, the folder, and their references in `nuxt.config.ts`, `eslint.config.mjs` and `main.css`.
+
 ## Deployment
 
 The site is statically generated (`pnpm generate`) and deployed via GitHub Actions. `nuxt-og-image` requires `NUXT_PUBLIC_SITE_URL` to be set at generation time. Nitro is configured to prerender `/` and crawl all links.

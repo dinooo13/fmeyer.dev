@@ -1,10 +1,16 @@
 // Nuxt config — https://nuxt.com/docs/api/configuration/nuxt-config
+import conceptsModule from './build/concepts-module'
 import { generateContentArtifacts } from './build/generate-content-artifacts'
 
 const siteUrl = (process.env.NUXT_PUBLIC_SITE_URL || 'https://fmeyer.dev').replace(/\/$/, '')
 
+// Redesign concepts under /concepts/. PR previews set NUXT_PUBLIC_NOINDEX, so
+// they get the concepts; the production build never does.
+const withConcepts = process.env.NODE_ENV === 'development' || process.env.NUXT_PUBLIC_NOINDEX === 'true'
+
 export default defineNuxtConfig({
   modules: [
+    ...(withConcepts ? [conceptsModule] : []),
     '@nuxt/eslint',
     '@nuxt/image',
     '@nuxt/ui',
@@ -205,7 +211,7 @@ export default defineNuxtConfig({
   sitemap: {
     autoLastmod: true,
     xsl: false,
-    exclude: ['/404', '/404/', '/410', '/410/'],
+    exclude: ['/404', '/404/', '/410', '/410/', '/concepts/**'],
     // Image discovery reads <img src> out of the prerendered HTML, where the
     // @nuxt/image `_ipx/fit_cover&s_…` thumbnail URL is already HTML-escaped;
     // the sitemap escapes it again and emits a URL that 404s. Declare the
